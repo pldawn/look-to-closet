@@ -112,7 +112,7 @@ PAGE_RULES = """
 6. 元类型若候选表里是「父类 > 子类」，必须输出整段，禁止只写子类。
 7. 适用性别是数组，页面男女都有就写 ["男","女"]。
 8. 颜色用 #rrggbb（小写）。看选中色块和主图，不看标题。
-9. 适用年龄照页面写。页面没写、又不是童装婴装时，才填 ["青年","中青年"]。
+9. 适用年龄只照页面写。页面没写就填 NoValue，不要猜青年或中青年。
 10. 没有品牌或写着无品牌/无注册商标时，品牌填「无品牌/无注册商标」，不要用店铺名，不要写 other。
 11. 没有货号填 N/A。名称不超过 24 字：颜色 + 关键结构 + 品类，去掉年份、新款、包邮、显瘦。
 12. 只输出一个 JSON 对象，不要 markdown。
@@ -890,10 +890,6 @@ def postprocess(rec: dict, identity: dict, clothes_class: str) -> dict:
     rec["品牌"] = brand_of(rec.get("品牌"))
     if empty(rec.get("货号")):
         rec["货号"] = "N/A"
-    if empty(rec.get("适用年龄")):
-        blob = json.dumps(rec, ensure_ascii=False)
-        if not any(k in blob for k in ("婴", "童", "学前", "小学")):
-            rec["适用年龄"] = ["青年", "中青年"]
     apply_chart(rec)
     shorten_name(rec, identity)
     clear_pack_colors(rec)

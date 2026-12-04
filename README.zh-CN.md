@@ -7,7 +7,7 @@
 ## 做什么
 
 1. **图片预检**：单品或单人、主体清晰、jpg/png/webp、≤5 MB，每次最多 3 张。
-2. **解析**：用你自己选的多模态模型。建议主解析 `qwen3-vl-plus`，量大用 `qwen3-vl-flash`，颜色/花纹没过校验时用 `qwen3.8-max` 只重判这几项。
+2. **解析**：用你自己的多模态模型，或用 `scripts/catalog_extract.py` 切长图并出草稿。草稿要由 agent 按 SKILL 里的原则再复核，脚本不是终稿。
 3. **校验**：`scripts/validate.py` 对照 `schema/public_fields.json`，结果是「合格 / 可修（附建议）/ 拒收」。
 4. **提交**：`scripts/submit.py` 用个人提交令牌提交；只进待审核区，不会直接上线。
 

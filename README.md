@@ -7,7 +7,7 @@ An agent skill that turns outfit photos and product-page screenshots into struct
 ## What it does
 
 1. **Image pre-check**: single item or single person, clear subject, jpg/png/webp, ≤5 MB, at most 3 images per submission.
-2. **Parse** with a vision-language model you choose. Suggested: `qwen3-vl-plus` (main), `qwen3-vl-flash` (bulk), `qwen3.8-max` (re-check colour/pattern only).
+2. **Parse** with a vision-language model you choose, or draft with `scripts/catalog_extract.py`. The draft is not the answer: the agent reviews it against the principles in `SKILL.md` and the allowed values.
 3. **Validate** with `scripts/validate.py` against `schema/public_fields.json`. Results: *pass*, *fixable* (with suggested fixes), or *reject*.
 4. **Submit** with `scripts/submit.py` using your personal submission token. Submissions go to a review queue, never straight to the live catalogue.
 
