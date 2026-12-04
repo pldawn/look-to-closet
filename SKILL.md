@@ -57,7 +57,7 @@ python scripts/catalog_extract.py --image page.jpg --out garment.json
 python scripts/catalog_extract.py --image page.jpg --out garment.json --class Top
 ```
 
-`--class` 可省略，脚本按标题判断 Top / Skirt / Dress / Trousers / Jumpsuit / Shoes / Socks / Tights。key 只放环境变量，不要写进文件。
+`--class` 可省略，脚本按标题判断 Top / Skirt / Dress / Trousers / Jumpsuit / Shoes / Socks / Tights。key 只放环境变量，不要写进文件。参数表只在第一遍更差时才补上：成分要纤维更多且占比合计约 100，季节不能是上市年份，品牌不能是店铺名，尺码表必须是已选的那一档。
 
 `garment.json` 是目录文档，字段和入库用的文档同形，比站点精简 schema 多这些（都要保留，不要为了通过 `validate.py` 删掉）：
 

@@ -8,11 +8,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from catalog_extract import (  # noqa: E402
     apply_chart,
+    canon_fiber,
     clothes_types,
     cm_to_mm,
     gender_list,
     material_rows,
     merge_parts,
+    overlay_params,
     season_list,
     shorten_name,
     sleeve_enum_from_cm,
@@ -97,9 +99,34 @@ class CatalogRulesTest(unittest.TestCase):
         rows = material_rows("聚酯纤维62.8% 羊毛22.6% 粘胶纤维12.2% 氨纶2.4%")
         names = [r["material_name"] for r in rows]
         self.assertEqual(names, ["聚酯纤维", "羊毛", "粘胶纤维", "氨纶"])
+        paren = material_rows("聚酰胺纤维(锦纶)89.7% 氨纶7.5%")
+        self.assertEqual([(r["material_name"], r["percent"]) for r in paren], [("锦纶", 89.7), ("氨纶", 7.5)])
+        self.assertEqual([r["material_name"] for r in material_rows("95%棉5%氨纶")], ["棉", "氨纶"])
+        self.assertEqual(canon_fiber("羊绒"), "羊绒")
+        self.assertEqual(canon_fiber("莫代尔"), "莫代尔")
         self.assertEqual(season_list(["秋季"]), ["深秋季"])
         self.assertEqual(season_list("秋冬"), ["深秋季", "冬季"])
         self.assertEqual(set(season_list("四季通用")), {"春秋季", "夏季", "冬季"})
+        self.assertIsNone(season_list("2026年夏季"))
+
+    def test_overlay_does_not_clobber_better_values(self):
+        rec = {
+            "品牌": "白小鱼",
+            "面料": "聚酯纤维62.8% 羊毛22.6% 粘胶纤维12.2% 氨纶2.4%",
+            "适用季节": ["深秋季", "冬季"],
+            "尺码": "M",
+            "size_chart": {"size": "M", "unit": "cm", "裤长": 99, "腰围": 68},
+        }
+        overlay_params(rec, {
+            "品牌": "某某旗舰店",
+            "面料": "氨纶100%",
+            "适用季节": "2026年夏季",
+            "size_chart": {"size": "L", "unit": "cm", "裤长": 102, "腰围": 72},
+        }, {"brand": "白小鱼", "main_sku": {"size": "M"}})
+        self.assertEqual(rec["品牌"], "白小鱼")
+        self.assertIn("羊毛", rec["面料"])
+        self.assertEqual(rec["适用季节"], ["深秋季", "冬季"])
+        self.assertEqual(rec["size_chart"]["size"], "M")
         self.assertTrue(hex_close("#B0B0B0", "#bfbfbf"))
         self.assertFalse(hex_close("#4A90E2", "#4A6B8A"))
 

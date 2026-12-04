@@ -443,14 +443,16 @@ _FIBER = (
     (("聚对苯二甲酸乙二酯", "聚酯纤维", "涤纶", "聚酯"), "聚酯纤维"),
     (("聚氨酯弹性纤维", "氨纶", "弹性纤维"), "氨纶"),
     (("锦纶", "尼龙", "聚酰胺"), "锦纶"),
-    (("粘胶纤维", "粘胶", "粘纤", "人造丝", "莫代尔"), "粘胶纤维"),
+    (("粘胶纤维", "粘胶", "粘纤", "人造丝"), "粘胶纤维"),
     (("腈纶",), "腈纶"),
-    (("羊毛", "羊绒"), "羊毛"),
-    (("棉", "牛仔"), "棉"),
+    (("羊毛",), "羊毛"),
+    (("棉",), "棉"),
     (("桑蚕丝", "真丝", "蚕丝"), "桑蚕丝"),
     (("亚麻", "苎麻"), "亚麻"),
 )
-_PCT_ROW = re.compile(r"([A-Za-z\u4e00-\u9fff]+?)\s*(\d+(?:\.\d+)?)\s*%")
+_NAME_PCT = re.compile(r"(?<![%％\d])([A-Za-z\u4e00-\u9fff]{1,24})\s*(\d+(?:\.\d+)?)\s*%")
+_PCT_NAME = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*([A-Za-z\u4e00-\u9fff]{1,24})")
+_SHOP_BRAND = ("店", "旗舰", "工作室", "官方", "专营")
 
 
 def canon_fiber(name: str) -> str:
@@ -459,6 +461,35 @@ def canon_fiber(name: str) -> str:
         if any(k in raw for k in keys):
             return canon
     return raw
+
+
+def _percent_number(n: float):
+    return int(n) if n == int(n) else n
+
+
+def composition_rows(text: str) -> List[dict]:
+    """从「锦纶89.7% 氨纶7.5%」「聚酰胺纤维(锦纶)89.7%」「95%棉」拆出纤维行。"""
+    s = str(text or "").replace("％", "%")
+    s = re.sub(r"[（(][^）)]*[）)]", "", s)
+    spans = []
+    for m in _NAME_PCT.finditer(s):
+        spans.append((m.start(), m.end(), m.group(1), float(m.group(2))))
+    for m in _PCT_NAME.finditer(s):
+        if any(not (m.end() <= a or m.start() >= b) for a, b, _, _ in spans):
+            continue
+        spans.append((m.start(), m.end(), m.group(2), float(m.group(1))))
+    spans.sort()
+    out = []
+    for _, _, piece, n in spans:
+        piece = canon_fiber(piece)
+        if not piece:
+            continue
+        out.append({
+            "material_name": piece,
+            "material_type": _material_type(piece),
+            "percent": _percent_number(n),
+        })
+    return out
 
 
 def material_rows(v: Any) -> List[dict]:
@@ -471,16 +502,9 @@ def material_rows(v: Any) -> List[dict]:
             name = r.strip()
             if not name or name == "NoValue":
                 continue
-            found = _PCT_ROW.findall(name)
-            if len(found) >= 2:
-                for piece, pct in found:
-                    piece = canon_fiber(piece)
-                    n = float(pct)
-                    out.append({
-                        "material_name": piece,
-                        "material_type": _material_type(piece),
-                        "percent": int(n) if n == int(n) else n,
-                    })
+            found = composition_rows(name)
+            if found:
+                out.extend(found)
                 continue
             out.append({"material_name": canon_fiber(name), "material_type": _material_type(name), "percent": 100})
             continue
@@ -489,16 +513,9 @@ def material_rows(v: Any) -> List[dict]:
         name = r.get("成份") or r.get("成分") or r.get("material_name")
         if empty(name):
             continue
-        found = _PCT_ROW.findall(str(name))
-        if len(found) >= 2:
-            for piece, pct in found:
-                piece = canon_fiber(piece)
-                n = float(pct)
-                out.append({
-                    "material_name": piece,
-                    "material_type": _material_type(piece),
-                    "percent": int(n) if n == int(n) else n,
-                })
+        found = composition_rows(str(name))
+        if found:
+            out.extend(found)
             continue
         name = canon_fiber(str(name))
         pct = r.get("占比") if "占比" in r else r.get("percent")
@@ -542,8 +559,18 @@ def hexes(v: Any) -> Optional[List[str]]:
 
 
 def season_list(v: Any) -> Optional[List[str]]:
-    blob = "".join(tokens(v)) if not isinstance(v, list) else "".join(tokens(v))
-    if not blob and not empty(v):
+    parts = []
+    src = tokens(v) or ([] if empty(v) else [str(v)])
+    for s in src:
+        if re.search(r"20\d{2}", s):
+            rest = re.sub(r"20\d{2}年?(?:春|夏|秋|冬)季?", "", s)
+            rest = re.sub(r"20\d{2}年?", "", rest).strip(" ，,、")
+            if rest:
+                parts.append(rest)
+            continue
+        parts.append(s)
+    blob = "".join(parts)
+    if not blob and not empty(v) and not re.search(r"20\d{2}", str(v)):
         blob = str(v)
     if "四季" in blob:
         return ["春秋季", "夏季", "冬季"]
@@ -561,8 +588,8 @@ def season_list(v: Any) -> Optional[List[str]]:
     if "冬" in blob:
         out.append("冬季")
     if not out:
-        for s in tokens(v):
-            if s not in out:
+        for s in parts:
+            if s and s not in out:
                 out.append(s)
     return out or None
 
@@ -1127,12 +1154,22 @@ def _nest(doc: dict, rec: dict, clothes_class: str, measures: dict) -> None:
         doc[k] = v
 
 
-def read_params(tiles: List[Path], model: str) -> dict:
+def _size_key(v: Any) -> str:
+    s = str(v or "").strip().upper().replace(" ", "")
+    return re.sub(r"码$", "", s)
+
+
+def _shop_brand(brand: Optional[str]) -> bool:
+    return bool(brand) and any(w in brand for w in _SHOP_BRAND)
+
+
+def read_params(tiles: List[Path], model: str, size: str = "") -> dict:
     system = "你只抄商品参数区和尺码表。看不清填 NoValue。只输出一个 JSON。"
+    size_note = f"已选尺码是 {size}。size_chart 只抄这一档，不要抄相邻尺码。" if size and size not in {"NoValue", "未知"} else "尺码没选中就不要猜一档。"
     context = (
         "输出 {\"records\":{\"品牌\":\"参数表里的品牌，不要店铺名\",\"货号\":\"\",\"适用季节\":[],"
         "\"面料\":\"成分原文，保留每种纤维的百分比\"},\"size_chart\":{\"size\":\"已选尺码\",\"unit\":\"cm\"}}。"
-        "尺码表列名用表头原文，袖长和袖口分开。没有参数的图段把字段留 NoValue。"
+        f"{size_note} 适用季节不要抄上市年份。尺码表列名用表头原文，袖长和袖口分开。没有参数的图段把字段留 NoValue。"
     )
     parts = []
     groups = chunk(tiles, TILE_BATCH)
@@ -1142,21 +1179,42 @@ def read_params(tiles: List[Path], model: str) -> dict:
     return merge_parts(parts)
 
 
-def overlay_params(rec: dict, params: dict) -> None:
+def overlay_params(rec: dict, params: dict, identity: Optional[dict] = None) -> None:
+    """参数表只在第一遍没通过检查时才覆盖。"""
+    identity = identity or {}
     brand = brand_of(params.get("品牌"))
-    if brand and brand != "无品牌/无注册商标":
-        rec["品牌"] = brand
+    current = brand_of(rec.get("品牌"))
+    ident = brand_of(identity.get("brand"))
+    if brand and brand != "无品牌/无注册商标" and not _shop_brand(brand):
+        if empty(current) or current == "无品牌/无注册商标" or (ident and brand == ident):
+            rec["品牌"] = brand
     num = params.get("货号")
     if not empty(num) and str(num).strip() not in {"N/A", "无"} and (empty(rec.get("货号")) or rec.get("货号") == "N/A"):
         rec["货号"] = str(num).strip()
-    if not empty(params.get("面料")):
-        rec["面料"] = params.get("面料")
-        if empty(rec.get("面料组合方式")):
-            rec["面料组合方式"] = "单一"
-    if season_list(params.get("适用季节")):
-        rec["适用季节"] = params.get("适用季节")
+    new_rows = material_rows(params.get("面料"))
+    old_rows = material_rows(rec.get("面料"))
+    new_sum = sum(float(r.get("percent") or 0) for r in new_rows)
+    old_sum = sum(float(r.get("percent") or 0) for r in old_rows)
+    if new_rows and len(new_rows) >= len(old_rows) and abs(new_sum - 100) <= 1.5:
+        if len(new_rows) > len(old_rows) or abs(old_sum - 100) > 1.5:
+            rec["面料"] = params.get("面料")
+            if empty(rec.get("面料组合方式")):
+                rec["面料组合方式"] = "单一"
+    season_raw = params.get("适用季节")
+    if season_list(season_raw) and not re.search(r"20\d{2}", json.dumps(season_raw, ensure_ascii=False)):
+        cur_blob = json.dumps(rec.get("适用季节"), ensure_ascii=False)
+        if empty(rec.get("适用季节")) or re.search(r"20\d{2}", cur_blob):
+            rec["适用季节"] = season_raw
     chart = params.get("size_chart") if isinstance(params.get("size_chart"), dict) else None
-    if chart and sum(1 for v in chart.values() if parse_measure(v) is not None) >= 2:
+    sku = identity.get("main_sku") if isinstance(identity.get("main_sku"), dict) else {}
+    selected = _size_key(sku.get("size") or rec.get("尺码"))
+    if (
+        chart
+        and selected
+        and selected not in {"NOVALUE", "未知"}
+        and _size_key(chart.get("size")) == selected
+        and sum(1 for v in chart.values() if parse_measure(v) is not None) >= 2
+    ):
         rec["size_chart"] = chart
 
 
@@ -1204,8 +1262,11 @@ def extract_image(image: Path, clothes_class: Optional[str], model: str, tiles_d
         print(f"  段 {i}/{len(groups)}", file=sys.stderr)
         parts.append(_vl(system, context, group, model))
     rec = merge_parts(parts)
-    params = read_params(tiles, model)
-    overlay_params(rec, params)
+    selected = ""
+    if isinstance(identity, dict) and isinstance(identity.get("main_sku"), dict):
+        selected = str(identity["main_sku"].get("size") or "")
+    params = read_params(tiles, model, selected)
+    overlay_params(rec, params, identity if isinstance(identity, dict) else {})
     rec = postprocess(rec, identity if isinstance(identity, dict) else {}, cls)
     doc = to_document(rec, cls)
     return {"kind": "catalog", "clothes_class": cls, "document": doc}
