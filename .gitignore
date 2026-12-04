@@ -4,3 +4,5 @@
 __pycache__/
 out*.json
 *.fixed.json
+.probe_out/
+*_tiles/

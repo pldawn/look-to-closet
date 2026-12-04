@@ -15,7 +15,8 @@
 
 ## 需要
 
-- Python 3.9+（只用标准库）。
+- Python 3.9+（校验和提交只用标准库）。
+- 抽取商品页还需要 `pillow` 和 `dashscope`（`pip install pillow dashscope`）。
 - **你自己的**模型 key，放在环境变量（如 `DASHSCOPE_API_KEY`）。本仓库不带任何 key，也不会让你把 key 写进文件。
 - `ATLAS_API=https://<SITE_DOMAIN>/api`、`ATLAS_PAT=<令牌>`。令牌在站点「接入方式」页登录后生成，只能提交，可随时吊销。
 
@@ -25,6 +26,8 @@
 git clone https://github.com/pldawn/look-to-closet
 cd look-to-closet
 python scripts/validate.py examples/garment-pass.json
+pip install pillow dashscope
+python scripts/catalog_extract.py --image page.jpg --out garment.json
 export ATLAS_API=https://<SITE_DOMAIN>/api
 export ATLAS_PAT=atlas_pat_xxx
 python scripts/submit.py --kind garment --json examples/garment-pass.json --dry-run
@@ -45,10 +48,14 @@ SKILL.md                  给 agent 的说明
 schema/public_fields.json 字段与有效值（也可 POST /api/schema.public 获取）
 examples/                 合格 / 可修 / 拒收示例 JSON
 examples/images/          程序画的演示图（不含真实人物、手机号、账号）
-scripts/validate.py       离线校验
+prompts/                  各品类抽取提示
+schema/prototype_sizes.json  号型对照表
+scripts/catalog_extract.py  切开商品长图并写出目录 JSON
+scripts/score_catalog.py  对照两份目录 JSON
+scripts/validate.py       站点提交用的离线校验
 scripts/submit.py         提交到待审核区
 scripts/scan_secrets.py   发布前密钥扫描
-tests/                    校验器与示例的单测
+tests/                    校验器、目录规则与示例的单测
 ```
 
 ## 测试
