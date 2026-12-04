@@ -84,17 +84,19 @@ def style_mae(a, b) -> float | None:
 
 
 _FIBER = (
-    (("聚对苯二甲酸乙二酯", "聚酯纤维", "涤纶", "聚酯"), "聚酯纤维"),
-    (("聚氨酯弹性纤维", "氨纶", "弹性纤维"), "氨纶"),
-    (("锦纶", "尼龙", "聚酰胺"), "锦纶"),
+    (("聚对苯二甲酸乙二酯", "聚酯纤维", "涤纶", "聚酯", "polyester"), "聚酯纤维"),
+    (("聚氨酯弹性纤维", "氨纶", "弹性纤维", "spandex", "elastane"), "氨纶"),
+    (("锦纶", "尼龙", "聚酰胺", "nylon", "polyamide"), "锦纶"),
+    (("棉", "cotton"), "棉"),
     (("粘胶纤维", "粘胶", "粘纤", "人造丝"), "粘胶纤维"),
 )
 
 
 def canon_fiber(name: str) -> str:
     raw = (name or "").strip()
+    folded = raw.lower()
     for keys, canon in _FIBER:
-        if any(k in raw for k in keys):
+        if any(k.lower() in folded for k in keys):
             return canon
     return raw
 
