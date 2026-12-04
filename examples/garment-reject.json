@@ -1,0 +1,16 @@
+{
+  "kind": "garment",
+  "items": [
+    {
+      "clothes_class": "Skirt",
+      "product_clothes_type": "旗袍",
+      "name": "复古枣红色百搭显瘦新款旗袍裙",
+      "product_suitable_season": ["四季常青"],
+      "product_suitable_gender": "女",
+      "product_primary_color_standard": "枣红",
+      "product_sleeve_length": "短袖",
+      "product_front_garment_length_value": 5000,
+      "style_mood": "高级感"
+    }
+  ]
+}

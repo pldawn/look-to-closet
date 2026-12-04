@@ -1,0 +1,18 @@
+{
+  "kind": "garment",
+  "items": [
+    {
+      "clothes_class": "Top",
+      "product_clothes_type": "针织衫",
+      "name": "米色七分袖针织衫",
+      "product_suitable_season": ["秋季"],
+      "product_suitable_gender": "女",
+      "product_suitable_age": ["青年"],
+      "product_primary_color_standard": "#e9d8be",
+      "product_secondary_color_standard": "#F0E0C0",
+      "product_sleeve_length": "长袖",
+      "product_sleeve_length_value": 470,
+      "price": 199.999
+    }
+  ]
+}

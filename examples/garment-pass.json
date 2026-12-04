@@ -1,0 +1,33 @@
+{
+  "kind": "garment",
+  "items": [
+    {
+      "clothes_class": "Top",
+      "product_clothes_type": "衬衫",
+      "name": "深蓝色长袖条纹衬衫",
+      "product_brand": null,
+      "product_suitable_season": ["春秋季"],
+      "product_suitable_gender": "女",
+      "product_suitable_age": ["青年", "中青年"],
+      "product_primary_color_standard": "#234053",
+      "product_secondary_color_standard": "#F3F3F3",
+      "product_clothing_pattern_type": "条纹花纹",
+      "material_type": ["棉"],
+      "product_silhouette": "H型轮廓",
+      "product_sleeve_length": "长袖",
+      "product_sleeve_length_value": 580,
+      "product_cutting_pattern": "宽松版型",
+      "price": 129.9
+    },
+    {
+      "clothes_class": "Shoes",
+      "product_clothes_type": "乐福鞋",
+      "name": "黑色乐福鞋",
+      "product_suitable_season": ["春秋季", "冬季"],
+      "product_suitable_gender": "女",
+      "product_suitable_age": ["青年"],
+      "product_primary_color_standard": "#252525",
+      "product_net_heel_height_value": 30
+    }
+  ]
+}

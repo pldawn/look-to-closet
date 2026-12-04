@@ -1,0 +1,33 @@
+{
+  "kind": "strategy",
+  "items": [
+    {
+      "look_name": "法式通勤",
+      "is_primary": true,
+      "items": [
+        {
+          "clothes_class": "Top",
+          "product_clothes_type": "衬衫",
+          "name": "白色长袖衬衫",
+          "product_suitable_season": ["春秋季"],
+          "product_suitable_gender": "女",
+          "product_suitable_age": ["青年"],
+          "product_primary_color_standard": "#F3F3F3"
+        },
+        {
+          "clothes_class": "Trousers",
+          "product_clothes_type": "西裤",
+          "name": "深蓝色直筒西裤",
+          "product_suitable_season": ["春秋季"],
+          "product_suitable_gender": "女",
+          "product_suitable_age": ["青年"],
+          "product_primary_color_standard": "#234053",
+          "product_silhouette": "直筒裤"
+        }
+      ],
+      "colors": ["#F3F3F3", "#234053"],
+      "style_tags": ["通勤", "法式"],
+      "summary": "浅色上衣配深色直筒下装，外层可换短外套，颜色控制在两到三色"
+    }
+  ]
+}
