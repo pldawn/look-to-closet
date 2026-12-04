@@ -135,7 +135,7 @@ def class_from_title(title: str) -> str:
     t = title or ""
     if any(k in t for k in ("连裤袜", "打底袜", "丝袜", "连体袜")):
         return "Tights"
-    if "袜" in t and "鞋" not in t and "靴" not in t:
+    if "袜" in t:
         return "Socks"
     if any(k in t for k in ("鞋", "靴", "乐福")):
         return "Shoes"

@@ -17,12 +17,18 @@ from catalog_extract import (  # noqa: E402
     overlay_params,
     season_list,
     shorten_name,
+    class_from_title,
     sleeve_enum_from_cm,
 )
 from score_catalog import hex_close, same, score_docs  # noqa: E402
 
 
 class CatalogRulesTest(unittest.TestCase):
+    def test_sock_title_is_not_a_shoe(self):
+        self.assertEqual(class_from_title("Tabio堆堆袜护腿雪地靴长筒袜"), "Socks")
+        self.assertEqual(class_from_title("勃肯拖鞋"), "Shoes")
+        self.assertEqual(class_from_title("天鹅绒连裤袜"), "Tights")
+
     def test_sleeve_cm_table(self):
         self.assertEqual(sleeve_enum_from_cm(57), "长袖")
         self.assertEqual(sleeve_enum_from_cm(25), "短袖")
