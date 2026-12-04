@@ -43,7 +43,8 @@ python scripts/submit.py --kind garment --json examples/garment-pass.json --dry-
 ```
 SKILL.md                  agent instructions
 schema/public_fields.json fields and allowed values (also available as POST /api/schema.public)
-examples/                 pass / fixable / reject samples
+examples/                 pass / fixable / reject JSON samples
+examples/images/          synthetic demo images (no real people, phones or accounts)
 scripts/validate.py       offline validator
 scripts/submit.py         submit to the review queue
 scripts/scan_secrets.py   pre-publish secret scan
@@ -55,3 +56,7 @@ tests/                    unittest for the validator and examples
 ```bash
 python -m unittest discover -s tests
 ```
+
+## License
+
+[MIT](LICENSE)

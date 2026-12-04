@@ -64,6 +64,29 @@ class ExamplesTest(unittest.TestCase):
         self.assertEqual(subprocess.run(cmd + [str(ROOT / "examples" / "garment-fixable.json")], capture_output=True).returncode, 2)
 
 
+class ExampleImagesTest(unittest.TestCase):
+    def test_demo_images_exist_and_are_small_png(self):
+        names = ["garment-flatlay.png", "look-full-body.png", "fixable-knit.png", "reject-collage.png"]
+        for n in names:
+            p = ROOT / "examples" / "images" / n
+            data = p.read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"), n)
+            self.assertLess(len(data), 5 * 1024 * 1024, n)
+
+    def test_submit_dry_run_accepts_demo_image(self):
+        cmd = [sys.executable, str(ROOT / "scripts" / "submit.py"), "--kind", "garment", "--dry-run",
+               "--json", str(ROOT / "examples" / "garment-pass.json"),
+               "--image", str(ROOT / "examples" / "images" / "garment-flatlay.png")]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("garment-flatlay.png", r.stdout)
+
+
+class LicenseTest(unittest.TestCase):
+    def test_mit_license(self):
+        self.assertTrue((ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License"))
+
+
 class SecretScanTest(unittest.TestCase):
     def test_repo_has_no_secrets(self):
         self.assertEqual(scan(ROOT), [])

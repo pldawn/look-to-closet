@@ -43,7 +43,8 @@ python scripts/submit.py --kind garment --json examples/garment-pass.json --dry-
 ```
 SKILL.md                  给 agent 的说明
 schema/public_fields.json 字段与有效值（也可 POST /api/schema.public 获取）
-examples/                 合格 / 可修 / 拒收示例
+examples/                 合格 / 可修 / 拒收示例 JSON
+examples/images/          程序画的演示图（不含真实人物、手机号、账号）
 scripts/validate.py       离线校验
 scripts/submit.py         提交到待审核区
 scripts/scan_secrets.py   发布前密钥扫描
@@ -55,3 +56,7 @@ tests/                    校验器与示例的单测
 ```bash
 python -m unittest discover -s tests
 ```
+
+## 许可
+
+[MIT](LICENSE)

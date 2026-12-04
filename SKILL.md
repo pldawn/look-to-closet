@@ -104,7 +104,7 @@ description: >-
 }
 ```
 
-`image_index` 指向提交时 `--image` 的第几张（从 0 开始），可省略。完整例子见 `examples/`。
+`image_index` 指向提交时 `--image` 的第几张（从 0 开始），可省略。完整例子见 `examples/`，对应的演示图在 `examples/images/`（合格的平铺图与整身图、可修示例、拒收的九宫格水印图），对照表见 `examples/README.md`。
 
 ## 4. 有效值校验（必须做）
 
