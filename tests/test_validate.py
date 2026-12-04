@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -77,7 +78,8 @@ class ExampleImagesTest(unittest.TestCase):
         cmd = [sys.executable, str(ROOT / "scripts" / "submit.py"), "--kind", "garment", "--dry-run",
                "--json", str(ROOT / "examples" / "garment-pass.json"),
                "--image", str(ROOT / "examples" / "images" / "garment-flatlay.png")]
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("garment-flatlay.png", r.stdout)
 
