@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import subprocess
@@ -82,6 +83,64 @@ class ExampleImagesTest(unittest.TestCase):
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("garment-flatlay.png", r.stdout)
+
+
+class StrategyQualityTest(unittest.TestCase):
+    def setUp(self):
+        doc = json.loads((ROOT / "examples" / "strategy-pass.json").read_text(encoding="utf-8"))
+        self.item = doc["items"][0]
+
+    def _one(self, item):
+        _, results = validate_doc({"kind": "strategy", "items": [item]}, SCHEMA)
+        return results[0]
+
+    def test_pass_example_meets_length(self):
+        self.assertGreaterEqual(len(self.item["content"]), 100)
+        self.assertLessEqual(len(self.item["content"]), 360)
+        self.assertEqual(self._one(self.item)["verdict"], "合格")
+
+    def test_named_look_and_template_are_rejected(self):
+        named = copy.deepcopy(self.item)
+        named["content"] = named["content"].replace("骨架", "第一套骨架")
+        self.assertEqual(self._one(named)["verdict"], "拒收")
+        templ = copy.deepcopy(self.item)
+        templ["content"] = "本条聚焦 Assembly。" + templ["content"]
+        text = "\n".join(str(i) for i in self._one(templ)["issues"])
+        self.assertIn("content", text)
+        self.assertEqual(self._one(templ)["verdict"], "拒收")
+
+    def test_skirt_keyword_without_skirt_is_rejected(self):
+        item = copy.deepcopy(self.item)
+        item["keyword"] = ["直筒裙"]
+        text = "\n".join(str(i) for i in self._one(item)["issues"])
+        self.assertIn("keyword[0]", text)
+        self.assertEqual(self._one(item)["verdict"], "拒收")
+
+    def test_fine_and_coarse_season_is_fixable(self):
+        item = copy.deepcopy(self.item)
+        item["fit"] = ["女", "春秋季", "初秋季"]
+        result = self._one(item)
+        self.assertEqual(result["verdict"], "可修", [str(i) for i in result["issues"]])
+        self.assertEqual(result["fixed"]["fit"], ["女", "初秋季"])
+
+    def test_three_ages_are_rejected(self):
+        item = copy.deepcopy(self.item)
+        item["fit"] = ["青年", "中青年", "中年"]
+        self.assertEqual(self._one(item)["verdict"], "拒收")
+
+    def test_score_and_submit_accept_the_example(self):
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+        score = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "score_strategy.py"), str(ROOT / "examples" / "strategy-pass.json")],
+            capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        self.assertEqual(score.returncode, 0, score.stdout + score.stderr)
+        submit = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "submit.py"), "--kind", "strategy", "--dry-run",
+             "--json", str(ROOT / "examples" / "strategy-pass.json")],
+            capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        self.assertEqual(submit.returncode, 0, submit.stderr)
 
 
 class LicenseTest(unittest.TestCase):

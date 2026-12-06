@@ -52,6 +52,7 @@ prompts/                  各品类抽取提示
 schema/prototype_sizes.json  号型对照表
 scripts/catalog_extract.py  切开商品长图并写出目录 JSON
 scripts/score_catalog.py  对照两份目录 JSON
+scripts/score_strategy.py 检查策略穿法是否达到入库质量
 scripts/validate.py       站点提交用的离线校验
 scripts/submit.py         提交到待审核区
 scripts/scan_secrets.py   发布前密钥扫描

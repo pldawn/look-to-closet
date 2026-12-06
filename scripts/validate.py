@@ -196,6 +196,10 @@ def validate_item(kind: str, item, schema: dict, prefix: str = "") -> list[Issue
         if expect != sleeve:
             issues.append(Issue(prefix + "product_sleeve_length",
                                 f"袖长 {sleeve_mm / 10:g} 厘米应为「{expect}」，与「{sleeve}」不符", expect, True))
+    if kind == "strategy" and isinstance(item, dict):
+        from score_strategy import assess_item
+        for row in assess_item(item, schema):
+            issues.append(Issue(prefix + row["path"], row["message"], row.get("fix"), row.get("fix") is not None))
     return issues
 
 

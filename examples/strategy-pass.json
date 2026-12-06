@@ -2,32 +2,12 @@
   "kind": "strategy",
   "items": [
     {
-      "look_name": "法式通勤",
-      "is_primary": true,
-      "items": [
-        {
-          "clothes_class": "Top",
-          "product_clothes_type": "衬衫",
-          "name": "白色长袖衬衫",
-          "product_suitable_season": ["春秋季"],
-          "product_suitable_gender": "女",
-          "product_suitable_age": ["青年"],
-          "product_primary_color_standard": "#F3F3F3"
-        },
-        {
-          "clothes_class": "Trousers",
-          "product_clothes_type": "西裤",
-          "name": "深蓝色直筒西裤",
-          "product_suitable_season": ["春秋季"],
-          "product_suitable_gender": "女",
-          "product_suitable_age": ["青年"],
-          "product_primary_color_standard": "#234053",
-          "product_silhouette": "直筒裤"
-        }
-      ],
-      "colors": ["#F3F3F3", "#234053"],
-      "style_tags": ["通勤", "法式"],
-      "summary": "浅色上衣配深色直筒下装，外层可换短外套，颜色控制在两到三色"
+      "name": "浅色上衣配深色直筒裤",
+      "category": ["ColorScheme", "Assembly"],
+      "content": "骨架是一件浅色长袖上衣，配一条深色直筒长裤。可换的是外层：短外套或针织开衫只留一件，不要叠两件。内层保持这一件上衣，不要再套衬衫。颜色停在浅色、深蓝和少量中性色，整身不超过三色。避免亮色小面积点缀，也避免把直筒裤换成宽大短裤。春秋用于日常和通勤，热天去掉外层。",
+      "keyword": ["浅色", "直筒裤", "长袖", "通勤"],
+      "fit": ["女", "春秋季"],
+      "image_index": 0
     }
   ]
 }

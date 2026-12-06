@@ -52,6 +52,7 @@ prompts/                  per-class extraction prompts
 schema/prototype_sizes.json  garment size-code table
 scripts/catalog_extract.py  slice a long product page and write a catalogue JSON
 scripts/score_catalog.py  compare two catalogue JSON files
+scripts/score_strategy.py check outfit-strategy wording before submit
 scripts/validate.py       offline validator for the site submission schema
 scripts/submit.py         submit to the review queue
 scripts/scan_secrets.py   pre-publish secret scan
