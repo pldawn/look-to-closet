@@ -51,6 +51,24 @@ def _rgb(h: str):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
+def _lab(h: str):
+    """sRGB → CIE Lab（D65）。就近标准色用色差，避免灰被吸成绿、深棕被吸成灰。"""
+    def lin(c):
+        c = c / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (lin(c) for c in _rgb(h))
+    x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
+    y = (0.2126729 * r + 0.7151522 * g + 0.0721750 * b) / 1.0
+    z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883
+
+    def cube(t):
+        return t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+
+    fx, fy, fz = cube(x), cube(y), cube(z)
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
 def nearest_color(value, colors: dict):
     """把小写 hex、非标准 hex、中文色名映射到标准色表里的 hex；映射不了返回 None。"""
     if not isinstance(value, str):
@@ -62,8 +80,8 @@ def nearest_color(value, colors: dict):
     if v in by_name:
         return by_name[v]
     if re.fullmatch(r"#?[0-9A-Fa-f]{6}", v):
-        target = _rgb("#" + v.lstrip("#").upper())
-        return min(colors, key=lambda hx: sum((a - b) ** 2 for a, b in zip(_rgb(hx), target)))
+        target = _lab("#" + v.lstrip("#").upper())
+        return min(colors, key=lambda hx: sum((a - b) ** 2 for a, b in zip(_lab(hx), target)))
     return None
 
 

@@ -50,8 +50,13 @@ class ExamplesTest(unittest.TestCase):
 
     def test_nearest_color(self):
         self.assertEqual(nearest_color("#234053", SCHEMA["colors"]), "#234053")
+        self.assertEqual(nearest_color("#e9d8be", SCHEMA["colors"]), "#E9D8BE")
         self.assertIn(nearest_color("#123457", SCHEMA["colors"]), SCHEMA["colors"])
         self.assertIsNone(nearest_color("枣红", SCHEMA["colors"]))
+        # 色差映射：中性灰不要吸成绿，深棕不要吸成灰，和已入库标准色一致
+        self.assertEqual(nearest_color("#C9C8C2", SCHEMA["colors"]), "#CDCDCD")
+        self.assertEqual(nearest_color("#2F1D00", SCHEMA["colors"]), "#4C3A20")
+        self.assertNotEqual(nearest_color("#124F96", SCHEMA["colors"]), "#005B8F")
 
     def test_cli_exit_codes(self):
         run = lambda name: subprocess.run([sys.executable, str(ROOT / "scripts" / "validate.py"),
